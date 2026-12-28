@@ -777,6 +777,20 @@ func mustJSON(t *testing.T, v any) string {
 	return string(b)
 }
 
+func TestViewAndServeHelpExplainsModelAndNoTrace(t *testing.T) {
+	for _, cmd := range []string{"view", "serve"} {
+		t.Run(cmd, func(t *testing.T) {
+			var out, errw bytes.Buffer
+			run([]string{cmd, "-h"}, &out, &errw)
+			for _, want := range []string{"openai backend (no default)", "do not follow changed lines"} {
+				if !strings.Contains(errw.String(), want) {
+					t.Errorf("%s -h is missing %q", cmd, want)
+				}
+			}
+		})
+	}
+}
+
 func TestNoStoriesIsGoneNoRouteReplacesIt(t *testing.T) {
 	old := "-no-" + "stories"
 	for _, cmd := range []string{"map", "view", "serve"} {
